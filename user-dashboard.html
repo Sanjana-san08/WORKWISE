@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WORKWISE - Job Seeker Dashboard</title>
+  <style>
+    :root {
+      --primary-color: #0077cc;
+      --primary-dark: #005fa3;
+      --secondary-color: #6c757d;
+      --light-gray: #f4f7fa;
+      --medium-gray: #e0e0e0;
+      --dark-gray: #333;
+      --text-color: #555;
+      --white: #ffffff;
+      --success-color: #28a745;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      color: var(--text-color);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+      position: relative;
+      background-color: #0a192f; /* Fallback color */
+    }
+
+    /* Video Background Styles */
+    .video-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+    }
+
+    .video-background video {
+      min-width: 100%;
+      min-height: 100%;
+      object-fit: cover;
+      filter: brightness(0.7);
+    }
+
+    /* Semi-transparent overlay for better text contrast */
+    .content-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 25, 47, 0.85);
+      z-index: -1;
+    }
+
+    /* Header Styles */
+    header {
+      background-color: rgba(0, 119, 204, 0.9);
+      color: var(--white);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo img {
+      height: 40px;
+    }
+
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-info img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .user-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-weight: 600;
+    }
+
+    .user-role {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: var(--white);
+      cursor: pointer;
+      margin-left: 15px;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Navigation */
+    nav {
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      position: relative;
+      z-index: 1;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: 500;
+      padding: 0.5rem 0;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--primary-color);
+    }
+
+    nav a.active {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    nav a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: var(--primary-color);
+    }
+
+    /* Main Content */
+    .main-container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Welcome Banner */
+    .welcome-banner {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .welcome-banner h2 {
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .welcome-banner p {
+      color: var(--text-color);
+      margin-bottom: 1rem;
+    }
+
+    .search-container {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .search-container input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--medium-gray);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .search-container button {
+      background-color: var(--primary-color);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 0 1.5rem;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .search-container button:hover {
+      background-color: var(--primary-dark);
+    }
+
+    /* Dashboard Stats */
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-card h3 {
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .stat-card p {
+      color: var(--text-color);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--dark-gray);
+    }
+
+    /* Job Listings */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h3 {
+      color: var(--white);
+      font-size: 1.3rem;
+    }
+
+    .section-header a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .job-listings {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .job-card {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .job-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .job-card h3 {
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .job-card .company {
+      color: var(--text-color);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .job-details {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .job-details span {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--text-color);
+    }
+
+    .job-details i {
+      color: var(--primary-color);
+    }
+
+    .job-card .description {
+      color: var(--text-color);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .job-card .actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-apply {
+      background-color: var(--primary-color);
+      color: var(--white);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-apply:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-save {
+      background-color: var(--white);
+      color: var(--primary-color);
+      border: 1px solid var(--primary-color);
+      cursor: pointer;
+    }
+
+    .btn-save:hover {
+      background-color: #f0f7ff;
+    }
+
+    .btn-view {
+      background-color: var(--light-gray);
+      color: var(--text-color);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-view:hover {
+      background-color: var(--medium-gray);
+    }
+
+    /* Saved Jobs */
+    .saved-jobs {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 2rem;
+    }
+
+    /* Application Status */
+    .application-status {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .status-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .status-table th, .status-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .status-table th {
+      background-color: #f5f7fa;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .status-pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status-approved {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .status-rejected {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    /* Footer */
+    footer {
+      background-color: rgba(51, 51, 51, 0.9);
+      color: var(--white);
+      padding: 1.5rem;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .copyright {
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .job-listings {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-container {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      nav ul {
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-container {
+        grid-template-columns: 1fr;
+      }
+
+      .search-container {
+        flex-direction: column;
+      }
+
+      .search-container button {
+        padding: 0.8rem;
+      }
+    }
+
+    /* Search results message */
+    .search-results-message {
+      padding: 1rem;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 2rem;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: none;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <!-- Video Background -->
+  <div class="video-background">
+    <video autoplay muted loop playsinline>
+      <source src="https://videos.pexels.com/video-files/9150545/9150545-sd_640_360_24fps.mp4" type="video/mp4">
+      <!-- Fallback image if video doesn't load -->
+      <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Background">
+    </video>
+  </div>
+  
+  <!-- Content Overlay -->
+  <div class="content-overlay"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <img src="https://img.icons8.com/ios-filled/100/briefcase.png" alt="Logo">
+      <h1>WORKWISE</h1>
+    </div>
+    <div class="user-info">
+      <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User">
+      <div class="user-details">
+        <span class="user-name">Sarah Johnson</span>
+        <span class="user-role">Job Seeker</span>
+      </div>
+      <button class="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="user-dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="find-jobs.html">Find Jobs</a></li>
+      <li><a href="resume-builder.html">Resume Builder</a></li>
+      <li><a href="savedjobs.html">Saved Jobs</a></li>
+      <li><a href="profile.html">Profile</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <!-- Welcome Banner -->
+    <section class="welcome-banner">
+      <h2>Welcome back, Sarah!</h2>
+      <p>Find your next career opportunity with WORKWISE.</p>
+      <div class="search-container">
+        <input type="text" id="jobSearch" placeholder="Job title, keywords, or company">
+        <input type="text" id="locationSearch" placeholder="Location">
+        <button id="searchButton"><i class="fas fa-search"></i> Search</button>
+      </div>
+    </section>
+
+    <!-- Search Results Message -->
+    <div class="search-results-message" id="searchResultsMessage"></div>
+    
+    <!-- No Results Message -->
+    <div class="no-results" id="noResultsMessage">
+      <h3>No jobs found matching your search criteria</h3>
+      <p>Try adjusting your search terms or filters</p>
+    </div>
+
+    <!-- Recommended Jobs -->
+    <section class="job-recommendations">
+      <div class="section-header">
+        <h3>Recommended For You</h3>
+        <a href="#">View All</a>
+      </div>
+      <div class="job-listings" id="jobListings">
+        <!-- Existing Job Cards -->
+        <div class="job-card">
+          <h3>Senior UX Designer</h3>
+          <p class="company">Betterworks</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> Bangalore, India</span>
+            <span><i class="fas fa-briefcase"></i> 5+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">Betterworks provides enterprise software to easily manage strategic plans, collaborative goals (OKRs), and ongoing performance conversations.</p>
+          <div class="actions">
+            <a href="https://app.trinethire.com/companies/294644-betterworks-systems-inc/jobs/101358-senior-ux-designer" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <h3>Frontend Developer</h3>
+          <p class="company">TangibleHeed</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> Pune, India</span>
+            <span><i class="fas fa-briefcase"></i> 3+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">We empower healthcare organizations to connect their systems, data, and people. Our integration solutions break down data silos and streamline workflows.</p>
+          <div class="actions">
+            <a href="https://tangibleheedinfotech.com/#/careers" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <h3>Product Manager</h3>
+          <p class="company">Db4cloud Technologies</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> Chennai, India</span>
+            <span><i class="fas fa-briefcase"></i> 6+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">Db4cloud Technologies is looking for Product Manager to join our dynamic team and embark on a rewarding career journey.</p>
+          <div class="actions">
+            <a href="https://db4cloud.in/careers" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <!-- New Job Cards (6 additional) -->
+        <div class="job-card">
+          <h3>Data Scientist</h3>
+          <p class="company">PayPal</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> Hyderabad, India</span>
+            <span><i class="fas fa-briefcase"></i> 4+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">We're looking for a Data Scientist to analyze complex data and develop machine learning models that drive business decisions and product improvements.</p>
+          <div class="actions">
+            <a href="https://paypal.eightfold.ai/careers/apply?pid=274906451459" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <h3>DevOps Engineer</h3>
+          <p class="company">AlphaGrep</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i>India </span>
+            <span><i class="fas fa-briefcase"></i> 1-3+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">We are one of the largest firms by trading volume on Indian exchanges and have significant market share on several large global exchanges as well. We use a disciplined and systematic quantitative approach to identify factors that consistently generate alpha. These factors are then coupled with our proprietary ultra-low latency trading systems and robust risk management to develop trading strategies across asset classes (equities, commodities, currencies, fixed income) that trade on global exchanges.</p>
+          <div class="actions">
+            <a href="https://job-boards.greenhouse.io/alphagrepsecurities/jobs/7266949002" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <h3>Marketing Manager</h3>
+          <p class="company">StepiNN</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> India</span>
+            <span><i class="fas fa-briefcase"></i> 2+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">Located in the heart of Gurgaon, Stepinn Hotels offers finest stay and lavish dine experience. Stepinn Hotels are spread all across Gurgaon at six prime locations. With our 5 star facilities and world class customer service, we have managed to become the preferred choice of our patrons.</p>
+          <div class="actions">
+            <a href="https://www.stepinnhotels.com/career.aspx" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <h3>Backend Developer</h3>
+          <p class="company">IBM</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> Karnataka Bangalore, India</span>
+            <span><i class="fas fa-briefcase"></i> 4+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">At IBM, work is more than a job - it's a calling: To build. To design. To code. To consult. To think along with clients and sell. To make markets. To invent. To collaborate. Not just to do something better, but to attempt things you've never thought possible. </p>
+          <div class="actions">
+            <a href="https://ibmglobal.avature.net/en_US/careers/JobDetail?jobId=23346" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <h3>HR Business Partner</h3>
+          <p class="company">Cushman&Wakefield</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> Mumbai, India</span>
+            <span><i class="fas fa-briefcase"></i> 0+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">We achieve this by providing a flexible and agile work environment by focusing on technology and autonomy to help our people achieve their career ambitions. We focus on career progression and foster a promotion from within culture, leveraging global opportunities to ensure we retain our top talent. We encourage continuous learning and development opportunities to develop personal, professional and technical capabilities, and we reward with a comprehensive employee benefits program. </p>
+          <div class="actions">
+            <a href="https://cw.wd1.myworkdayjobs.com/en-US/External/job/Mumbai%2C-India/HR-Business-Partner_R271235/apply/applyManually" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <h3>Cybersecurity Specialist</h3>
+          <p class="company">TekOne</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> vijayawada, India</span>
+            <span><i class="fas fa-briefcase"></i> 5+ years</span>
+            <span><i class="fas fa-clock"></i> Full-time</span>
+          </div>
+          <p class="description">Develop and manage security measures for networks, systems, and applications. The role includes conducting regular security audits and responding to security incidents.</p>
+          <div class="actions">
+            <a href="https://www.tek1it.com/career_detail.php?cid=22" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save"><i class="far fa-bookmark"></i> Save</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="#">About Us</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+    <div class="copyright">
+      &copy; 2023 WORKWISE Job Portal. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Logout functionality
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+      console.log('User logged out');
+      window.location.href = 'index.html';
+    });
+
+    // Save job functionality
+    document.querySelectorAll('.btn-save').forEach(btn => {
+      btn.addEventListener('click', function() {
+        this.classList.toggle('saved');
+        if (this.classList.contains('saved')) {
+          this.innerHTML = '<i class="fas fa-bookmark"></i> Saved';
+        } else {
+          this.innerHTML = '<i class="far fa-bookmark"></i> Save';
+        }
+      });
+    });
+
+    // Apply job functionality
+    document.querySelectorAll('.btn-apply').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const jobTitle = this.closest('.job-card').querySelector('h3').textContent;
+        alert(`Application for ${jobTitle} submitted successfully!`);
+      });
+    });
+
+    // Job Search Functionality
+    document.getElementById('searchButton').addEventListener('click', performSearch);
+    document.getElementById('jobSearch').addEventListener('keyup', function(e) {
+      if (e.key === 'Enter') {
+        performSearch();
+      }
+    });
+    document.getElementById('locationSearch').addEventListener('keyup', function(e) {
+      if (e.key === 'Enter') {
+        performSearch();
+      }
+    });
+
+    function performSearch() {
+      const jobSearchTerm = document.getElementById('jobSearch').value.toLowerCase();
+      const locationSearchTerm = document.getElementById('locationSearch').value.toLowerCase();
+      const jobCards = document.querySelectorAll('.job-card');
+      let visibleJobs = 0;
+
+      jobCards.forEach(card => {
+        const jobTitle = card.querySelector('h3').textContent.toLowerCase();
+        const company = card.querySelector('.company').textContent.toLowerCase();
+        const location = card.querySelector('.job-details span:nth-child(1)').textContent.toLowerCase();
+        const description = card.querySelector('.description').textContent.toLowerCase();
+        
+        const matchesJob = jobTitle.includes(jobSearchTerm) || 
+                          company.includes(jobSearchTerm) || 
+                          description.includes(jobSearchTerm);
+        
+        const matchesLocation = location.includes(locationSearchTerm);
+        
+        // Show card if it matches both criteria (if both are provided)
+        // Or if only one criteria is provided, match just that one
+        if ((jobSearchTerm && locationSearchTerm && matchesJob && matchesLocation) ||
+            (jobSearchTerm && !locationSearchTerm && matchesJob) ||
+            (!jobSearchTerm && locationSearchTerm && matchesLocation) ||
+            (!jobSearchTerm && !locationSearchTerm)) {
+          card.style.display = 'block';
+          visibleJobs++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // Show appropriate messages based on search results
+      const searchResultsMessage = document.getElementById('searchResultsMessage');
+      const noResultsMessage = document.getElementById('noResultsMessage');
+      
+      if (visibleJobs === 0 && (jobSearchTerm || locationSearchTerm)) {
+        noResultsMessage.style.display = 'block';
+        searchResultsMessage.style.display = 'none';
+      } else {
+        noResultsMessage.style.display = 'none';
+        
+        if (jobSearchTerm || locationSearchTerm) {
+          searchResultsMessage.style.display = 'block';
+          searchResultsMessage.textContent = `Found ${visibleJobs} ${visibleJobs === 1 ? 'job' : 'jobs'} matching your search`;
+        } else {
+          searchResultsMessage.style.display = 'none';
+        }
+      }
+    }
+
+    // Mobile video autoplay fix
+    document.addEventListener('DOMContentLoaded', function() {
+      const video = document.querySelector('.video-background video');
+      if (window.innerWidth <= 768) {
+        video.setAttribute('playsinline', '');
+        video.setAttribute('muted', '');
+        video.setAttribute('autoplay', '');
+        video.play().catch(e => console.log('Autoplay prevented:', e));
+      }
+    });
+  </script>
+</body>
+</html>

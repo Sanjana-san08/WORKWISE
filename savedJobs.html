@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WORKWISE - Saved Jobs</title>
+  <style>
+    :root {
+      --primary-color: #0077cc;
+      --primary-dark: #005fa3;
+      --secondary-color: #6c757d;
+      --light-gray: #f4f7fa;
+      --medium-gray: #e0e0e0;
+      --dark-gray: #333;
+      --text-color: #555;
+      --white: #ffffff;
+      --success-color: #28a745;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--light-gray);
+      color: var(--text-color);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+    }
+
+    /* Header Styles */
+    header {
+      background-color: var(--primary-color);
+      color: var(--white);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo img {
+      height: 40px;
+    }
+
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-info img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .user-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-weight: 600;
+    }
+
+    .user-role {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: var(--white);
+      cursor: pointer;
+      margin-left: 15px;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Navigation */
+    nav {
+      background-color: var(--white);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: 500;
+      padding: 0.5rem 0;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--primary-color);
+    }
+
+    nav a.active {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    nav a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: var(--primary-color);
+    }
+
+    /* Main Content */
+    .main-container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Job Listings */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h3 {
+      color: var(--primary-color);
+      font-size: 1.3rem;
+    }
+
+    .section-header a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .job-listings {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .job-card {
+      background-color: var(--white);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .job-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .job-card h3 {
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .job-card .company {
+      color: var(--text-color);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .job-details {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .job-details span {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--text-color);
+    }
+
+    .job-details i {
+      color: var(--primary-color);
+    }
+
+    .job-card .description {
+      color: var(--text-color);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .job-card .actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-apply {
+      background-color: var(--primary-color);
+      color: var(--white);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-apply:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-save {
+      background-color: var(--white);
+      color: var(--primary-color);
+      border: 1px solid var(--primary-color);
+      cursor: pointer;
+    }
+
+    .btn-save:hover {
+      background-color: #f0f7ff;
+    }
+
+    .btn-save.saved {
+      background-color: var(--primary-color);
+      color: var(--white);
+    }
+
+    .btn-view {
+      background-color: var(--light-gray);
+      color: var(--text-color);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-view:hover {
+      background-color: var(--medium-gray);
+    }
+
+    /* Saved Jobs */
+    .saved-jobs {
+      background-color: var(--white);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 2rem;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--dark-gray);
+      color: var(--white);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .copyright {
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .job-listings {
+        grid-template-columns: 1fr;
+      }
+
+      nav ul {
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .search-container {
+        flex-direction: column;
+      }
+
+      .search-container button {
+        padding: 0.8rem;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <img src="https://img.icons8.com/ios-filled/100/briefcase.png" alt="Logo">
+      <h1>WORKWISE</h1>
+    </div>
+    <div class="user-info">
+      <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User">
+      <div class="user-details">
+        <span class="user-name">Sarah Johnson</span>
+        <span class="user-role">Job Seeker</span>
+      </div>
+      <button class="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="user-dashboard.html">Dashboard</a></li>
+      <li><a href="findjobs.html">Find Jobs</a></li>
+      <li><a href="resume-builder.html">Resume Builder</a></li>
+      <li><a href="savedjobs.html" class="active">Saved Jobs</a></li>
+      <li><a href="profile.html">Profile</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <!-- Saved Jobs -->
+    <section class="saved-jobs">
+      <div class="section-header">
+        <h3>Your Saved Jobs</h3>
+        <a href="#">View All</a>
+      </div>
+      <div class="job-listings" id="saved-jobs-container">
+        <!-- Saved jobs will be added dynamically -->
+        <p id="no-saved-jobs" style="grid-column: 1/-1; text-align: center;">You haven't saved any jobs yet.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="#">About Us</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+    <div class="copyright">
+      &copy; 2023 WORKWISE Job Portal. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Sample job data
+    const jobData = [
+      {
+        id: 1,
+        title: "Senior UX Designer",
+        company: "Betterworks",
+        location: "Bangalore, India",
+        salary: "₹1,500,000 - ₹2,000,000",
+        type: "Full-time",
+        description: "Betterworks provides enterprise software to easily manage strategic plans, collaborative goals (OKRs), and ongoing performance conversations. Betterworks software helps high-performing companies get aligned, and execute more effectively.",
+        applyLink: "https://app.trinethire.com/companies/294644-betterworks-systems-inc/jobs/101358-senior-ux-designer"
+      },
+      {
+        id: 2,
+        title: "Frontend Developer",
+        company: "TangibleHeed",
+        location: "Pune, India",
+        salary: "₹800,000 - ₹1,200,000",
+        type: "Full-time",
+        description: "We empower healthcare organizations to connect their systems, data, and people. Our integration solutions break down data silos, streamline workflows, and improve the patient experience, ultimately driving better outcomes and reducing costs.",
+        applyLink: "https://tangibleheedinfotech.com/#/careers"
+      },
+      {
+        id: 3,
+        title: "Product Manager",
+        company: "Db4cloud Technologies",
+        location: "Chennai, India",
+        salary: "₹1,200,000 - ₹1,800,000",
+        type: "Full-time",
+        description: "Db4Cloud Technologies is looking for Product Manager to join our dynamic team and embark on a rewarding career journey. Conducting market research and analysis to identify opportunities and understand customer needs. Defining product vision, strategy, and roadmap, in alignment with company goals.",
+        applyLink: "https://db4cloud.in/careers"
+      }
+    ];
+
+    // Initialize the app when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load saved jobs
+      loadSavedJobs();
+    });
+
+    // Check if a job is saved
+    function checkIfJobIsSaved(jobId) {
+      const savedJobs = getSavedJobs();
+      return savedJobs.some(job => job.id === jobId);
+    }
+
+    // Toggle save job
+    function toggleSaveJob(jobId) {
+      const savedJobs = getSavedJobs();
+      const jobIndex = savedJobs.findIndex(job => job.id === jobId);
+      const job = jobData.find(job => job.id === jobId);
+      
+      if (jobIndex === -1) {
+        // Job not saved, add it
+        savedJobs.push(job);
+        showToast('Job saved successfully!');
+      } else {
+        // Job already saved, remove it
+        savedJobs.splice(jobIndex, 1);
+        showToast('Job removed from saved list');
+      }
+      
+      // Save to localStorage
+      localStorage.setItem('savedJobs', JSON.stringify(savedJobs));
+      
+      // Update UI
+      loadSavedJobs();
+    }
+
+    // Get saved jobs from localStorage
+    function getSavedJobs() {
+      const savedJobsJSON = localStorage.getItem('savedJobs');
+      return savedJobsJSON ? JSON.parse(savedJobsJSON) : [];
+    }
+
+    // Load and display saved jobs
+    function loadSavedJobs() {
+      const savedJobs = getSavedJobs();
+      const container = document.getElementById('saved-jobs-container');
+      const noSavedJobsMsg = document.getElementById('no-saved-jobs');
+      
+      // Clear previous content
+      container.innerHTML = '';
+      
+      if (savedJobs.length === 0) {
+        noSavedJobsMsg.style.display = 'block';
+        return;
+      }
+      
+      noSavedJobsMsg.style.display = 'none';
+      
+      savedJobs.forEach(job => {
+        const jobCard = document.createElement('div');
+        jobCard.className = 'job-card';
+        jobCard.dataset.id = job.id;
+        
+        jobCard.innerHTML = `
+          <h3>${job.title}</h3>
+          <p class="company">${job.company}</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
+            <span><i class="fas fa-dollar-sign"></i> ${job.salary}</span>
+            <span><i class="fas fa-clock"></i> ${job.type}</span>
+          </div>
+          <p class="description">${job.description}</p>
+          <div class="actions">
+            <a href="${job.applyLink}" class="btn btn-apply" target="_blank"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save saved" data-job-id="${job.id}">
+              <i class="fas fa-bookmark"></i> Saved
+            </button>
+          </div>
+        `;
+        
+        container.appendChild(jobCard);
+      });
+      
+      // Add event listeners to save buttons in saved jobs section
+      document.querySelectorAll('#saved-jobs-container .btn-save').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const jobId = parseInt(this.dataset.jobId);
+          toggleSaveJob(jobId);
+        });
+      });
+    }
+
+    // Show toast notification
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast-notification';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.classList.add('show');
+      }, 10);
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => {
+          document.body.removeChild(toast);
+        }, 300);
+      }, 3000);
+    }
+
+    // Add toast styles dynamically
+    const toastStyles = document.createElement('style');
+    toastStyles.textContent = `
+      .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 4px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1000;
+      }
+      .toast-notification.show {
+        opacity: 1;
+      }
+    `;
+    document.head.appendChild(toastStyles);
+
+    // Logout functionality
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+      // In a real app, you would call your logout API here
+      console.log('User logged out');
+      window.location.href = 'index.html'; // Redirect to login page
+    });
+
+    // Apply job functionality
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('.btn-apply')) {
+        const jobTitle = e.target.closest('.job-card').querySelector('h3').textContent;
+        showToast(`Application for ${jobTitle} will be submitted!`);
+      }
+    });
+  </script>
+</body>
+</html>

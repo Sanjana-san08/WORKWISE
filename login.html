@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Portal Login</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Video Background Styles */
+    .video-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .video-background video {
+      min-width: 100%;
+      min-height: 100%;
+      object-fit: cover;
+      filter: brightness(0.6);
+    }
+
+    /* Semi-transparent overlay for better text contrast */
+    body::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: -1;
+    }
+
+    .login-container {
+      background-color: white;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      z-index: 1;
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    .login-container .form-group {
+      margin-bottom: 20px;
+    }
+
+    .login-container label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .login-container input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      transition: border-color 0.3s;
+    }
+
+    .login-container input:focus {
+      border-color: #0077cc;
+      outline: none;
+    }
+
+    .login-container button {
+      width: 100%;
+      padding: 12px;
+      background-color: #0077cc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      margin-top: 10px;
+    }
+
+    .login-container button:hover {
+      background-color: #005fa3;
+    }
+
+    .login-container .extra-links {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .login-container .extra-links a {
+      color: #0077cc;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .login-container .extra-links a:hover {
+      text-decoration: underline;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo img {
+      max-width: 80px;
+    }
+
+    .logo h1 {
+      margin: 10px 0;
+      font-size: 24px;
+      color: #222;
+    }
+
+    .user-type {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+
+    .user-type label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .user-type input[type="radio"] {
+      width: auto;
+      margin-right: 8px;
+    }
+
+    .admin-btn {
+      background-color: #d9534f !important;
+    }
+
+    .admin-btn:hover {
+      background-color: #c9302c !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Video Background -->
+  <div class="video-background">
+    <video autoplay muted loop playsinline>
+      <source src="https://videos.pexels.com/video-files/4377755/4377755-sd_640_360_24fps.mp4" type="video/mp4">
+      <!-- Fallback image if video doesn't load -->
+      <img src=" https://videos.pexels.com/video-files/4377755/4377755-sd_640_360_24fps.mp4" alt="Office background">
+    </video>
+  </div>
+
+  <div class="login-container">
+    <div class="logo">
+      <img src="https://img.icons8.com/ios-filled/100/briefcase.png" alt="Logo" />
+      <h1>WORKWISE</h1>
+    </div>
+    <h2>Login to Your Account</h2>
+    <form id="loginForm">
+      <div class="user-type">
+        <label>
+          <input type="radio" name="userType" value="USER" checked> USER
+        </label>
+        <label>
+          <input type="radio" name="userType" value="ADMIN"> ADMIN
+        </label>
+      </div>
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+     
+      <button type="button" id="loginBtn" class="customer-btn">LOGIN</button>
+     
+      <div class="extra-links">
+        <p><a href="#">Forgot Password?</a> | <a href="#">Create Account</a></p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginForm = document.getElementById('loginForm');
+      const loginBtn = document.getElementById('loginBtn');
+      const userTypeRadios = document.querySelectorAll('input[name="userType"]');
+     
+      // Change button color based on user type selection
+      userTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+          if(this.value === 'ADMIN') {
+            loginBtn.classList.add('admin-btn');
+            loginBtn.classList.remove('customer-btn');
+          } else {
+            loginBtn.classList.add('customer-btn');
+            loginBtn.classList.remove('admin-btn');
+          }
+        });
+      });
+     
+      // Login button functionality
+      loginBtn.addEventListener('click', function() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const userType = document.querySelector('input[name="userType"]:checked').value;
+       
+        // Basic validation
+        if(!email || !password) {
+          alert('Please enter both email and password');
+          return;
+        }
+       
+        // Here you would typically send this data to a server for authentication
+        console.log('Login attempt:', { email, password, userType });
+       
+        // Redirect based on user type (in a real app, this would happen after successful auth)
+        if(userType === 'ADMIN') {
+          // Redirect to admin dashboard
+          window.location.href = 'admin-dashboard.html';
+        } else {
+          // Redirect to customer dashboard
+          window.location.href = 'user-dashboard.html';
+        }
+      });
+
+      // Fix for mobile video autoplay
+      const video = document.querySelector('.video-background video');
+      if (window.innerWidth <= 768) {
+        video.setAttribute('playsinline', '');
+        video.setAttribute('muted', '');
+        video.setAttribute('autoplay', '');
+      }
+    });
+  </script>
+</body>
+</html>

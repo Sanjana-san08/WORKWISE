@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WORKWISE - Find Jobs</title>
+  <style>
+    :root {
+      --primary-color: #0077cc;
+      --primary-dark: #005fa3;
+      --secondary-color: #6c757d;
+      --light-gray: #f4f7fa;
+      --medium-gray: #e0e0e0;
+      --dark-gray: #333;
+      --text-color: #555;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--light-gray);
+      color: var(--text-color);
+      min-height: 100vh;
+    }
+
+    /* Header Styles */
+    header {
+      background-color: var(--primary-color);
+      color: var(--white);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo img {
+      height: 40px;
+    }
+
+    .logo h1 {
+      font-size: 1.5rem;
+    }
+  /* Navigation */
+    nav {
+      background-color: var(--white);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: 500;
+      padding: 0.5rem 0;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--primary-color);
+    }
+
+    nav a.active {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    nav a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: var(--primary-color);
+    }
+
+    /* Main Content */
+    .main-container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Search Filters */
+    .search-filters {
+      background-color: var(--white);
+      border-radius: 8px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-group {
+      margin-bottom: 1rem;
+    }
+
+    .filter-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .filter-group input,
+    .filter-group select {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid var(--medium-gray);
+      border-radius: 6px;
+    }
+
+    /* Job Listings */
+    .job-listings {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .job-card {
+      background-color: var(--white);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+
+    .job-card.match {
+      border-left: 4px solid var(--primary-color);
+      background-color: #f8fbff;
+    }
+
+    .job-details {
+      display: flex;
+      gap: 1rem;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-apply {
+      background-color: var(--primary-color);
+      color: var(--white);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-save {
+      background-color: var(--white);
+      color: var(--primary-color);
+      border: 1px solid var(--primary-color);
+    }
+
+    .btn-save.saved {
+      background-color: var(--primary-color);
+      color: var(--white);
+    }
+
+    a.btn {
+      line-height: normal;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 2rem;
+      grid-column: 1 / -1;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <img src="https://img.icons8.com/ios-filled/100/briefcase.png" alt="Logo">
+      <h1>WORKWISE</h1>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="user-dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="findjobs.html">Find Jobs</a></li>
+      <li><a href="resume-builder.html">Resume Builder</a></li>
+      <li><a href="savedjobs.html">Saved Jobs</a></li>
+      <li><a href="profile.html">Profile</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <!-- Search Filters -->
+    <section class="search-filters">
+      <h2>Find Your Dream Job</h2>
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="keywords">Job Title or Keywords</label>
+          <input type="text" id="keywords" placeholder="e.g. Web Developer">
+        </div>
+        <div class="filter-group">
+          <label for="location">Location</label>
+          <input type="text" id="location" placeholder="City or Remote">
+        </div>
+      </div>
+      <button id="search-btn" class="btn btn-apply">
+        <i class="fas fa-search"></i> Search Jobs
+      </button>
+    </section>
+
+    <!-- Job Listings -->
+    <section class="job-results">
+      <div class="job-listings" id="job-listings">
+        <!-- Jobs will be inserted here by JavaScript -->
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Sample job data with application links
+    const jobs = [
+      {
+        id: 1,
+        title: "Frontend Developer",
+        company: "Tech Solutions Inc.",
+        location: "Remote",
+        description: "We're looking for a skilled frontend developer with React experience.",
+        type: "Full-time",
+        applyUrl: "https://techsolutionsinc.com/careers/frontend-developer"
+      },
+      {
+        id: 2,
+        title: "UX Designer",
+        company: "Creative Minds",
+        location: "New York, NY",
+        description: "Join our design team to create beautiful user experiences.",
+        type: "Full-time",
+        applyUrl: "https://creativeminds.com/jobs/ux-designer"
+      },
+      {
+        id: 3,
+        title: "Backend Developer",
+        company: "Data Systems",
+        location: "San Francisco, CA",
+        description: "Looking for an experienced backend developer with Node.js skills.",
+        type: "Full-time",
+        applyUrl: "https://datasystems.com/careers/backend-dev"
+      },
+      {
+        id: 4,
+        title: "Data Scientist",
+        company: "Analytics Pro",
+        location: "Boston, MA",
+        description: "Seeking a data scientist with Python and machine learning expertise.",
+        type: "Full-time",
+        applyUrl: "https://analyticspro.com/jobs/data-scientist"
+      },
+      {
+        id: 5,
+        title: "Product Manager",
+        company: "Innovate Tech",
+        location: "Remote",
+        description: "Lead product development for our SaaS platform.",
+        type: "Full-time",
+        applyUrl: "https://innovatetech.com/careers/product-manager"
+      },
+      {
+        id: 6,
+        title: "DevOps Engineer",
+        company: "Cloud Solutions",
+        location: "Austin, TX",
+        description: "Implement and maintain CI/CD pipelines and cloud infrastructure.",
+        type: "Full-time",
+        applyUrl: "https://cloudsolutions.com/jobs/devops-engineer"
+      },
+      {
+        id: 7,
+        title: "Mobile Developer (iOS)",
+        company: "App Masters",
+        location: "Chicago, IL",
+        description: "Develop cutting-edge iOS applications using Swift.",
+        type: "Full-time",
+        applyUrl: "https://appmasters.com/careers/ios-developer"
+      },
+      {
+        id: 8,
+        title: "Cybersecurity Specialist",
+        company: "SecureNet",
+        location: "Washington, DC",
+        description: "Protect our systems and data from cyber threats.",
+        type: "Full-time",
+        applyUrl: "https://securenet.com/jobs/cybersecurity-specialist"
+      },
+      {
+        id: 9,
+        title: "Technical Writer",
+        company: "DocuTech",
+        location: "Remote",
+        description: "Create clear documentation for our software products.",
+        type: "Contract",
+        applyUrl: ""
+      },
+      {
+        id: 10,
+        title: "QA Engineer",
+        company: "Quality Assurance Labs",
+        location: "Chennai,India",
+        description: "Ensure the quality of our software through rigorous testing.",
+        type: "Full-time",
+        applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdAehYLd8ZMjjt1KcQSnrF6i8j9FXlZsjQhP61n4Pv5jCQC0A/viewform"
+      },
+      {
+        id: 11,
+        title: "AI Research Scientist",
+        company: "Google DeepMindI",
+        location: "Bangalore, India",
+        description: "Conduct cutting-edge research in artificial intelligence.",
+        type: "Full-time",
+        applyUrl: "https://job-boards.greenhouse.io/deepmind/jobs/6296743"
+      },
+      {
+        id: 12,
+        title: "Digital Marketing Specialist",
+        company: "ITeos",
+        location: "Bengaluru, Karnataka",
+        description: "Develop and execute digital marketing campaigns.",
+        type: "Full-time",
+        applyUrl: "https://www.iteos.in/Digital%20Marketing#apply"
+      },
+      {
+        id: 13,
+        title: "Systems Administrator",
+        company: "Spanidea Careers",
+        location: "Spanidea Careers",
+        description: "Maintain and optimize our corporate IT infrastructure.",
+        type: "Full-time",
+        applyUrl: "https://careers.spanidea.com/job/system-admin/"
+      }
+    ];
+
+    // Function to save a job
+    function saveJob(jobId) {
+      const jobToSave = jobs.find(job => job.id == jobId);
+      if (!jobToSave) return;
+
+      // Get existing saved jobs or initialize empty array
+      const savedJobs = JSON.parse(localStorage.getItem('savedJobs')) || [];
+      
+      // Check if job is already saved
+      const isAlreadySaved = savedJobs.some(job => job.id == jobId);
+      
+      if (!isAlreadySaved) {
+        savedJobs.push(jobToSave);
+        localStorage.setItem('savedJobs', JSON.stringify(savedJobs));
+        alert('Job saved successfully!');
+        
+        // Update the button appearance
+        const saveButton = document.querySelector(`.btn-save[onclick="saveJob(${jobId})"]`);
+        if (saveButton) {
+          saveButton.classList.add('saved');
+          saveButton.innerHTML = '<i class="fas fa-bookmark"></i> Saved';
+        }
+      } else {
+        alert('This job is already saved!');
+      }
+    }
+
+    // Function to check if a job is saved
+    function isJobSaved(jobId) {
+      const savedJobs = JSON.parse(localStorage.getItem('savedJobs')) || [];
+      return savedJobs.some(job => job.id == jobId);
+    }
+
+    // Display all jobs initially
+    function displayJobs(jobsToDisplay) {
+      const container = document.getElementById('job-listings');
+      container.innerHTML = '';
+
+      if (jobsToDisplay.length === 0) {
+        container.innerHTML = `
+          <div class="no-results">
+            <h3>No jobs found</h3>
+            <p>Try adjusting your search criteria</p>
+          </div>
+        `;
+        return;
+      }
+
+      jobsToDisplay.forEach(job => {
+        const isSaved = isJobSaved(job.id);
+        const jobElement = document.createElement('div');
+        jobElement.className = 'job-card';
+        jobElement.innerHTML = `
+          <h3>${job.title}</h3>
+          <p>${job.company}</p>
+          <div class="job-details">
+            <span><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
+            <span><i class="fas fa-dollar-sign"></i> ${job.salary}</span>
+            <span><i class="fas fa-clock"></i> ${job.type}</span>
+          </div>
+          <p>${job.description}</p>
+          <div class="actions">
+            <a href="${job.applyUrl || '#'}" target="_blank" class="btn btn-apply"><i class="fas fa-paper-plane"></i> Apply Now</a>
+            <button class="btn btn-save ${isSaved ? 'saved' : ''}" onclick="saveJob(${job.id})">
+              <i class="far ${isSaved ? 'fa-bookmark' : 'fa-bookmark'}"></i> ${isSaved ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        `;
+        container.appendChild(jobElement);
+      });
+    }
+
+    // Search functionality
+    document.getElementById('search-btn').addEventListener('click', function() {
+      const keyword = document.getElementById('keywords').value.toLowerCase();
+      const location = document.getElementById('location').value.toLowerCase();
+
+      const filteredJobs = jobs.filter(job => {
+        const matchesKeyword = !keyword || 
+          job.title.toLowerCase().includes(keyword) || 
+          job.company.toLowerCase().includes(keyword) ||
+          job.description.toLowerCase().includes(keyword);
+        
+        const matchesLocation = !location || 
+          job.location.toLowerCase().includes(location);
+        
+        return matchesKeyword && matchesLocation;
+      });
+
+      displayJobs(filteredJobs);
+    });
+
+    // Display all jobs when page loads
+    window.addEventListener('DOMContentLoaded', () => {
+      displayJobs(jobs);
+    });
+  </script>
+</body>
+</html>

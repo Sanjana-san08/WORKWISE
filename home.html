@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto-play Video with Watermark</title>
+  <style>
+    /* Style for the video container */
+    .video-container {
+      position: relative;
+      width: 100%;
+      height: 0;
+      padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    }
+    /* Style for the video element */
+    video {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+    /* Style for the watermark */
+    .watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: black;
+      font-size: 100px;
+      padding: 10px 20px;
+      border-radius: 5px;
+    }
+    /* Style for the button under the watermark */
+    .button-under-watermark {
+      position: absolute;
+      top: 60%; /* 10% below the watermark */
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px 32px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .button-under-watermark:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="video-container">
+    <video id="myVideo" autoplay loop muted>
+      <source src="https://videos.pexels.com/video-files/3209211/3209211-uhd_2560_1440_25fps.mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="watermark">WORKWISE</div>
+    <button class="button-under-watermark" onclick="alert('Explore button clicked!')">EXPLORE</button>
+<button class="button-under-watermark" onclick="window.location.href='login.html'">EXPLORE</button>
+
+  </div>
+  <script>
+    // Auto-play video
+    window.onload = function() {
+      var video = document.getElementById("myVideo");
+      video.play();
+    };
+  </script>
+</body>
+</html>

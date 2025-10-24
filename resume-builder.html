@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Resume Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .template-card {
+            transition: all 0.3s ease;
+        }
+        .template-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .resume-container {
+            width: 21cm;
+            min-height: 29.7cm;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            background: white;
+            position: relative;
+        }
+        .template-preview {
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+        .template-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+        }
+        .progress-step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #64748b;
+            position: relative;
+        }
+        .progress-step.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .progress-step.completed {
+            background-color: #10b981;
+            color: white;
+        }
+        .progress-line {
+            flex: 1;
+            height: 2px;
+            background-color: #e2e8f0;
+        }
+        .progress-line.active {
+            background-color: #3b82f6;
+        }
+        
+        /* Template Styles */
+        /* Modern Template */
+        .modern-template {
+            font-family: 'Poppins', sans-serif;
+        }
+        .modern-template .header {
+            background-color: #2563eb;
+            color: white;
+            padding: 2rem;
+        }
+        
+        /* Minimal Template */
+        .minimal-template {
+            font-family: 'Inter', sans-serif;
+        }
+        .minimal-template .header {
+            border-bottom: 2px solid #000;
+            padding-bottom: 1rem;
+        }
+        
+        /* Creative Template */
+        .creative-template {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .creative-template .header {
+            background-color: #8b5cf6;
+            color: white;
+            padding: 2rem;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+        
+        /* Professional Template */
+        .professional-template {
+            font-family: 'Roboto', sans-serif;
+        }
+        .professional-template .header {
+            border-bottom: 3px solid #1e40af;
+            padding-bottom: 1rem;
+        }
+        
+        /* Executive Template */
+        .executive-template {
+            font-family: 'Playfair Display', serif;
+        }
+        .executive-template .header {
+            border-left: 5px solid #1e40af;
+            padding-left: 1rem;
+        }
+        
+        /* Additional templates */
+        .elegant-template {
+            font-family: 'Playfair Display', serif;
+        }
+        .elegant-template .header {
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 1rem;
+        }
+        
+        .tech-template {
+            font-family: 'Roboto', sans-serif;
+        }
+        .tech-template .header {
+            background-color: #111827;
+            color: white;
+            padding: 2rem;
+        }
+        
+        .creative-plus-template {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .creative-plus-template .header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 0 0 50px 0;
+        }
+        
+        .academic-template {
+            font-family: 'Times New Roman', Times, serif;
+        }
+        .academic-template .header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 1rem;
+        }
+        
+        .startup-template {
+            font-family: 'Poppins', sans-serif;
+        }
+        .startup-template .header {
+            background-color: #f97316;
+            color: white;
+            padding: 2rem;
+            border-radius: 0 0 30px 30px;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+            font-size: 1.5rem;
+            flex-direction: column;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3b82f6;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #resumeOutput, #resumeOutput * {
+                visibility: visible;
+            }
+            #resumeOutput {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div>Generating PDF...</div>
+    </div>
+
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-6">
+            <div class="container mx-auto px-4">
+                <h1 class="text-3xl font-bold text-center">Professional Resume Builder</h1>
+                <p class="text-center mt-2">Create a stunning resume in minutes</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <!-- Step Indicator -->
+            <div id="stepIndicator" class="flex items-center justify-center mb-8 max-w-3xl mx-auto">
+                <div class="progress-step active" data-step="1">1</div>
+                <div class="progress-line"></div>
+                <div class="progress-step" data-step="2">2</div>
+                <div class="progress-line"></div>
+                <div class="progress-step" data-step="3">3</div>
+                <div class="progress-line"></div>
+                <div class="progress-step" data-step="4">4</div>
+            </div>
+
+            <!-- Step 1: Choose Template -->
+            <div id="step1" class="form-section active">
+                <h2 class="text-2xl font-bold text-center mb-8">Choose Your Resume Template</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Template 1: Modern -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="modern">
+                        <div class="template-preview">
+                            <div class="modern-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">John Doe</h2>
+                                    <p>Software Developer</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Modern</h3>
+                            <p class="text-gray-600 text-sm">Clean and contemporary design with a colored header</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 2: Minimal -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="minimal">
+                        <div class="template-preview">
+                            <div class="minimal-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Jane Smith</h2>
+                                    <p>Marketing Specialist</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Minimal</h3>
+                            <p class="text-gray-600 text-sm">Simple and elegant with clean typography</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 3: Creative -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="creative">
+                        <div class="template-preview">
+                            <div class="creative-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Alex Johnson</h2>
+                                    <p>Graphic Designer</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Creative</h3>
+                            <p class="text-gray-600 text-sm">Bold and artistic with unique header shape</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 4: Professional -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="professional">
+                        <div class="template-preview">
+                            <div class="professional-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Michael Brown</h2>
+                                    <p>Financial Analyst</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Professional</h3>
+                            <p class="text-gray-600 text-sm">Traditional and corporate-friendly design</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 5: Executive -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="executive">
+                        <div class="template-preview">
+                            <div class="executive-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Sarah Williams</h2>
+                                    <p>Executive Director</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Executive</h3>
+                            <p class="text-gray-600 text-sm">Sophisticated design for senior professionals</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 6: Elegant -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="elegant">
+                        <div class="template-preview">
+                            <div class="elegant-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Emily Davis</h2>
+                                    <p>Art Director</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Elegant</h3>
+                            <p class="text-gray-600 text-sm">Refined and stylish with classic typography</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 7: Tech -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="tech">
+                        <div class="template-preview">
+                            <div class="tech-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">David Wilson</h2>
+                                    <p>Full Stack Developer</p>
+                                </div>
+                                <div class="p-4 text-gray-800">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Tech</h3>
+                            <p class="text-gray-600 text-sm">Modern dark theme for tech professionals</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 8: Creative Plus -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="creative-plus">
+                        <div class="template-preview">
+                            <div class="creative-plus-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Olivia Martinez</h2>
+                                    <p>UX/UI Designer</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Creative Plus</h3>
+                            <p class="text-gray-600 text-sm">Vibrant gradient with unique corner styling</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 9: Academic -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="academic">
+                        <div class="template-preview">
+                            <div class="academic-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Dr. Robert Taylor</h2>
+                                    <p>Research Professor</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Publications</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Academic</h3>
+                            <p class="text-gray-600 text-sm">Traditional format for academic professionals</p>
+                        </div>
+                    </div>
+
+                    <!-- Template 10: Startup -->
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-md cursor-pointer" data-template="startup">
+                        <div class="template-preview">
+                            <div class="startup-template h-full w-full p-4">
+                                <div class="header">
+                                    <h2 class="text-xl font-bold">Ryan Cooper</h2>
+                                    <p>Startup Founder</p>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold">Experience</h3>
+                                    <div class="h-2 bg-gray-200 rounded w-full mt-2"></div>
+                                    <div class="h-2 bg-gray-200 rounded w-3/4 mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-lg">Startup</h3>
+                            <p class="text-gray-600 text-sm">Bold and energetic design for entrepreneurs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <button id="nextToStep2" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        Continue
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Personal Information -->
+            <div id="step2" class="form-section max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold text-center mb-8">Personal Information</h2>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                            <input type="text" id="fullName" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="jobTitle" class="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
+                            <input type="text" id="jobTitle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                            <input type="tel" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                            <input type="text" id="location" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="City, State">
+                        </div>
+                        <div>
+                            <label for="website" class="block text-sm font-medium text-gray-700 mb-1">Website/LinkedIn (Optional)</label>
+                            <input type="url" id="website" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <label for="summary" class="block text-sm font-medium text-gray-700 mb-1">Professional Summary</label>
+                        <textarea id="summary" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <div class="mt-6">
+                        <label for="profilePhoto" class="block text-sm font-medium text-gray-700 mb-1">Profile Photo (Optional)</label>
+                        <input type="file" id="profilePhoto" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button id="backToStep1" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        Back
+                    </button>
+                    <button id="nextToStep3" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        Continue
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Experience & Education -->
+            <div id="step3" class="form-section max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold text-center mb-8">Experience & Education</h2>
+                
+                <!-- Experience Section -->
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Work Experience</h3>
+                    <div id="experienceContainer">
+                        <div class="experience-item border-b border-gray-200 pb-6 mb-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
+                                    <input type="text" class="job-title w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Company</label>
+                                    <input type="text" class="company w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                    <input type="month" class="start-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                                    <div class="flex items-center">
+                                        <input type="month" class="end-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <div class="ml-2">
+                                            <input type="checkbox" class="current-job mr-1"> 
+                                            <span class="text-sm">Current</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                <textarea class="job-description w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                            </div>
+                            <button class="remove-item mt-4 text-red-500 hover:text-red-700">Remove</button>
+                        </div>
+                    </div>
+                    <button id="addExperience" class="mt-2 flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        Add Another Experience
+                    </button>
+                </div>
+                
+                <!-- Education Section -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-4">Education</h3>
+                    <div id="educationContainer">
+                        <div class="education-item border-b border-gray-200 pb-6 mb-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Degree/Certificate</label>
+                                    <input type="text" class="degree w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Institution</label>
+                                    <input type="text" class="institution w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                    <input type="month" class="edu-start-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                                    <div class="flex items-center">
+                                        <input type="month" class="edu-end-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <div class="ml-2">
+                                            <input type="checkbox" class="current-edu mr-1"> 
+                                            <span class="text-sm">Current</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
+                                <textarea class="edu-description w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2"></textarea>
+                            </div>
+                            <button class="remove-item mt-4 text-red-500 hover:text-red-700">Remove</button>
+                        </div>
+                    </div>
+                    <button id="addEducation" class="mt-2 flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        Add Another Education
+                    </button>
+                </div>
+                
+                <div class="mt-8 flex justify-between">
+                    <button id="backToStep2" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        Back
+                    </button>
+                    <button id="nextToStep4" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        Continue
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Skills & Final Details -->
+            <div id="step4" class="form-section max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold text-center mb-8">Skills & Final Details</h2>
+                
+                <!-- Skills Section -->
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Skills</h3>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Add Skills (separate with commas)</label>
+                        <input type="text" id="skillsInput" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Project Management, JavaScript, Communication">
+                    </div>
+                    <div id="skillsContainer" class="flex flex-wrap gap-2 mt-3"></div>
+                </div>
+                
+                <!-- Additional Sections -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-4">Additional Sections</h3>
+                    
+                    <!-- Languages -->
+                    <div class="mb-6">
+                        <div class="flex items-center mb-3">
+                            <input type="checkbox" id="includeLanguages" class="mr-2">
+                            <label for="includeLanguages" class="font-medium">Languages</label>
+                        </div>
+                        <div id="languagesSection" class="pl-6 hidden">
+                            <div id="languagesContainer">
+                                <div class="language-item flex items-center mb-3">
+                                    <input type="text" class="language-name w-1/2 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mr-2" placeholder="Language">
+                                    <select class="language-level w-1/2 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="Native">Native</option>
+                                        <option value="Fluent">Fluent</option>
+                                        <option value="Advanced">Advanced</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Basic">Basic</option>
+                                    </select>
+                                    <button class="remove-language ml-2 text-red-500 hover:text-red-700">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <button id="addLanguage" class="mt-2 flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                Add Language
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Certifications -->
+                    <div class="mb-6">
+                        <div class="flex items-center mb-3">
+                            <input type="checkbox" id="includeCertifications" class="mr-2">
+                            <label for="includeCertifications" class="font-medium">Certifications</label>
+                        </div>
+                        <div id="certificationsSection" class="pl-6 hidden">
+                            <div id="certificationsContainer">
+                                <div class="certification-item grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                                    <input type="text" class="cert-name w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Certification Name">
+                                    <input type="text" class="cert-issuer w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Issuing Organization">
+                                    <input type="month" class="cert-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Date">
+                                    <button class="remove-cert text-red-500 hover:text-red-700">Remove</button>
+                                </div>
+                            </div>
+                            <button id="addCertification" class="mt-2 flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                Add Certification
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Projects -->
+                    <div>
+                        <div class="flex items-center mb-3">
+                            <input type="checkbox" id="includeProjects" class="mr-2">
+                            <label for="includeProjects" class="font-medium">Projects</label>
+                        </div>
+                        <div id="projectsSection" class="pl-6 hidden">
+                            <div id="projectsContainer">
+                                <div class="project-item mb-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                                        <input type="text" class="project-name w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Project Name">
+                                        <input type="text" class="project-link w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Link (Optional)">
+                                    </div>
+                                    <textarea class="project-description w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2" placeholder="Project Description"></textarea>
+                                    <button class="remove-project mt-2 text-red-500 hover:text-red-700">Remove</button>
+                                </div>
+                            </div>
+                            <button id="addProject" class="mt-2 flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                Add Project
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex justify-between">
+                    <button id="backToStep3" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        Back
+                    </button>
+                    <button id="generateResume" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        Generate Resume
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resume Preview -->
+            <div id="resumePreview" class="hidden mt-8">
+                <h2 class="text-2xl font-bold text-center mb-4">Your Resume</h2>
+                <div class="flex justify-center mb-6">
+                    <button id="downloadResume" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 mr-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Download PDF
+                    </button>
+                    <button id="editResume" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                        </svg>
+                        Edit Resume
+                    </button>
+                </div>
+                <div class="resume-container" id="resumeOutput">
+                    <!-- Resume content will be inserted here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-6 mt-12">
+            <div class="container mx-auto px-4 text-center">
+                <p>© 2023 Resume Builder. Create professional resumes in minutes.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables
+            let selectedTemplate = '';
+            const resumeData = {
+                personal: {},
+                experience: [],
+                education: [],
+                skills: [],
+                languages: [],
+                certifications: [],
+                projects: [],
+                profilePhoto: null
+            };
+
+            // Step Navigation
+            function showStep(stepNumber) {
+                document.querySelectorAll('.form-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(`step${stepNumber}`).classList.add('active');
+                
+                // Update progress steps
+                document.querySelectorAll('.progress-step').forEach(step => {
+                    const stepNum = parseInt(step.dataset.step);
+                    step.classList.remove('active', 'completed');
+                    if (stepNum === stepNumber) {
+                        step.classList.add('active');
+                    } else if (stepNum < stepNumber) {
+                        step.classList.add('completed');
+                    }
+                });
+                
+                // Update progress lines
+                document.querySelectorAll('.progress-line').forEach((line, index) => {
+                    line.classList.remove('active');
+                    if (index < stepNumber - 1) {
+                        line.classList.add('active');
+                    }
+                });
+            }
+
+            // Template Selection
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.template-card').forEach(c => {
+                        c.classList.remove('ring-2', 'ring-blue-500');
+                    });
+                    this.classList.add('ring-2', 'ring-blue-500');
+                    selectedTemplate = this.dataset.template;
+                });
+            });
+
+            // Navigation Buttons
+            document.getElementById('nextToStep2').addEventListener('click', function() {
+                if (!selectedTemplate) {
+                    alert('Please select a template to continue.');
+                    return;
+                }
+                showStep(2);
+            });
+
+            document.getElementById('backToStep1').addEventListener('click', function() {
+                showStep(1);
+            });
+
+            document.getElementById('nextToStep3').addEventListener('click', function() {
+                // Collect personal information
+                resumeData.personal = {
+                    fullName: document.getElementById('fullName').value,
+                    jobTitle: document.getElementById('jobTitle').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    location: document.getElementById('location').value,
+                    website: document.getElementById('website').value,
+                    summary: document.getElementById('summary').value
+                };
+                
+                // Handle profile photo
+                const profilePhotoInput = document.getElementById('profilePhoto');
+                if (profilePhotoInput.files && profilePhotoInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        resumeData.profilePhoto = e.target.result;
+                    };
+                    reader.readAsDataURL(profilePhotoInput.files[0]);
+                }
+                
+                // Validate required fields
+                if (!resumeData.personal.fullName || !resumeData.personal.jobTitle) {
+                    alert('Please fill in at least your name and job title to continue.');
+                    return;
+                }
+                
+                showStep(3);
+            });
+
+            document.getElementById('backToStep2').addEventListener('click', function() {
+                showStep(2);
+            });
+
+            document.getElementById('nextToStep4').addEventListener('click', function() {
+                // Collect experience data
+                resumeData.experience = [];
+                document.querySelectorAll('.experience-item').forEach(item => {
+                    const jobTitle = item.querySelector('.job-title').value;
+                    const company = item.querySelector('.company').value;
+                    
+                    if (jobTitle && company) {
+                        resumeData.experience.push({
+                            jobTitle,
+                            company,
+                            startDate: item.querySelector('.start-date').value,
+                            endDate: item.querySelector('.current-job').checked ? 'Present' : item.querySelector('.end-date').value,
+                            description: item.querySelector('.job-description').value
+                        });
+                    }
+                });
+                
+                // Collect education data
+                resumeData.education = [];
+                document.querySelectorAll('.education-item').forEach(item => {
+                    const degree = item.querySelector('.degree').value;
+                    const institution = item.querySelector('.institution').value;
+                    
+                    if (degree && institution) {
+                        resumeData.education.push({
+                            degree,
+                            institution,
+                            startDate: item.querySelector('.edu-start-date').value,
+                            endDate: item.querySelector('.current-edu').checked ? 'Present' : item.querySelector('.edu-end-date').value,
+                            description: item.querySelector('.edu-description').value
+                        });
+                    }
+                });
+                
+                showStep(4);
+            });
+
+            document.getElementById('backToStep3').addEventListener('click', function() {
+                showStep(3);
+            });
+
+            // Add Experience Button
+            document.getElementById('addExperience').addEventListener('click', function() {
+                const container = document.getElementById('experienceContainer');
+                const newItem = document.createElement('div');
+                newItem.className = 'experience-item border-b border-gray-200 pb-6 mb-6';
+                newItem.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
+                            <input type="text" class="job-title w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Company</label>
+                            <input type="text" class="company w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                            <input type="month" class="start-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                            <div class="flex items-center">
+                                <input type="month" class="end-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <div class="ml-2">
+                                    <input type="checkbox" class="current-job mr-1"> 
+                                    <span class="text-sm">Current</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                        <textarea class="job-description w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                    </div>
+                    <button class="remove-item mt-4 text-red-500 hover:text-red-700">Remove</button>
+                `;
+                container.appendChild(newItem);
+                
+                // Add event listener to the remove button
+                newItem.querySelector('.remove-item').addEventListener('click', function() {
+                    container.removeChild(newItem);
+                });
+                
+                // Add event listener to the current job checkbox
+                newItem.querySelector('.current-job').addEventListener('change', function() {
+                    const endDateInput = newItem.querySelector('.end-date');
+                    endDateInput.disabled = this.checked;
+                });
+            });
+
+            // Add Education Button
+            document.getElementById('addEducation').addEventListener('click', function() {
+                const container = document.getElementById('educationContainer');
+                const newItem = document.createElement('div');
+                newItem.className = 'education-item border-b border-gray-200 pb-6 mb-6';
+                newItem.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Degree/Certificate</label>
+                            <input type="text" class="degree w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Institution</label>
+                            <input type="text" class="institution w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                            <input type="month" class="edu-start-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                            <div class="flex items-center">
+                                <input type="month" class="edu-end-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <div class="ml-2">
+                                    <input type="checkbox" class="current-edu mr-1"> 
+                                    <span class="text-sm">Current</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
+                        <textarea class="edu-description w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2"></textarea>
+                    </div>
+                    <button class="remove-item mt-4 text-red-500 hover:text-red-700">Remove</button>
+                `;
+                container.appendChild(newItem);
+                
+                // Add event listener to the remove button
+                newItem.querySelector('.remove-item').addEventListener('click', function() {
+                    container.removeChild(newItem);
+                });
+                
+                // Add event listener to the current education checkbox
+                newItem.querySelector('.current-edu').addEventListener('change', function() {
+                    const endDateInput = newItem.querySelector('.edu-end-date');
+                    endDateInput.disabled = this.checked;
+                });
+            });
+
+            // Skills Input
+            document.getElementById('skillsInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault();
+                    addSkill(this.value.trim());
+                    this.value = '';
+                }
+            });
+
+            function addSkill(skill) {
+                if (!skill) return;
+                
+                // Remove trailing comma if present
+                if (skill.endsWith(',')) {
+                    skill = skill.slice(0, -1).trim();
+                }
+                
+                if (skill && !resumeData.skills.includes(skill)) {
+                    resumeData.skills.push(skill);
+                    renderSkills();
+                }
+            }
+
+            function renderSkills() {
+                const container = document.getElementById('skillsContainer');
+                container.innerHTML = '';
+                
+                resumeData.skills.forEach(skill => {
+                    const skillBadge = document.createElement('div');
+                    skillBadge.className = 'bg-blue-100 text-blue-800 px-3 py-1 rounded-full flex items-center';
+                    skillBadge.innerHTML = `
+                        <span>${skill}</span>
+                        <button class="ml-2 text-blue-600 hover:text-blue-800" data-skill="${skill}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    `;
+                    container.appendChild(skillBadge);
+                    
+                    // Add event listener to remove skill
+                    skillBadge.querySelector('button').addEventListener('click', function() {
+                        const skillToRemove = this.dataset.skill;
+                        resumeData.skills = resumeData.skills.filter(s => s !== skillToRemove);
+                        renderSkills();
+                    });
+                });
+            }
+
+            // Additional Sections Toggle
+            document.getElementById('includeLanguages').addEventListener('change', function() {
+                document.getElementById('languagesSection').classList.toggle('hidden', !this.checked);
+            });
+
+            document.getElementById('includeCertifications').addEventListener('change', function() {
+                document.getElementById('certificationsSection').classList.toggle('hidden', !this.checked);
+            });
+
+            document.getElementById('includeProjects').addEventListener('change', function() {
+                document.getElementById('projectsSection').classList.toggle('hidden', !this.checked);
+            });
+
+            // Add Language Button
+            document.getElementById('addLanguage').addEventListener('click', function() {
+                const container = document.getElementById('languagesContainer');
+                const newItem = document.createElement('div');
+                newItem.className = 'language-item flex items-center mb-3';
+                newItem.innerHTML = `
+                    <input type="text" class="language-name w-1/2 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mr-2" placeholder="Language">
+                    <select class="language-level w-1/2 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="Native">Native</option>
+                        <option value="Fluent">Fluent</option>
+                        <option value="Advanced">Advanced</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Basic">Basic</option>
+                    </select>
+                    <button class="remove-language ml-2 text-red-500 hover:text-red-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                `;
+                container.appendChild(newItem);
+                
+                // Add event listener to the remove button
+                newItem.querySelector('.remove-language').addEventListener('click', function() {
+                    container.removeChild(newItem);
+                });
+            });
+
+            // Add Certification Button
+            document.getElementById('addCertification').addEventListener('click', function() {
+                const container = document.getElementById('certificationsContainer');
+                const newItem = document.createElement('div');
+                newItem.className = 'certification-item grid grid-cols-1 md:grid-cols-2 gap-3 mb-3';
+                newItem.innerHTML = `
+                    <input type="text" class="cert-name w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Certification Name">
+                    <input type="text" class="cert-issuer w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Issuing Organization">
+                    <input type="month" class="cert-date w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Date">
+                    <button class="remove-cert text-red-500 hover:text-red-700">Remove</button>
+                `;
+                container.appendChild(newItem);
+                
+                // Add event listener to the remove button
+                newItem.querySelector('.remove-cert').addEventListener('click', function() {
+                    container.removeChild(newItem);
+                });
+            });
+
+            // Add Project Button
+            document.getElementById('addProject').addEventListener('click', function() {
+                const container = document.getElementById('projectsContainer');
+                const newItem = document.createElement('div');
+                newItem.className = 'project-item mb-4';
+                newItem.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                        <input type="text" class="project-name w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Project Name">
+                        <input type="text" class="project-link w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Link (Optional)">
+                    </div>
+                    <textarea class="project-description w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2" placeholder="Project Description"></textarea>
+                    <button class="remove-project mt-2 text-red-500 hover:text-red-700">Remove</button>
+                `;
+                container.appendChild(newItem);
+                
+                // Add event listener to the remove button
+                newItem.querySelector('.remove-project').addEventListener('click', function() {
+                    container.removeChild(newItem);
+                });
+            });
+
+            // Generate Resume Button
+            document.getElementById('generateResume').addEventListener('click', function() {
+                // Collect skills data
+                const skillsInput = document.getElementById('skillsInput').value.trim();
+                if (skillsInput) {
+                    skillsInput.split(',').forEach(skill => {
+                        addSkill(skill.trim());
+                    });
+                }
+                
+                // Collect languages data
+                if (document.getElementById('includeLanguages').checked) {
+                    resumeData.languages = [];
+                    document.querySelectorAll('.language-item').forEach(item => {
+                        const name = item.querySelector('.language-name').value;
+                        const level = item.querySelector('.language-level').value;
+                        
+                        if (name) {
+                            resumeData.languages.push({ name, level });
+                        }
+                    });
+                }
+                
+                // Collect certifications data
+                if (document.getElementById('includeCertifications').checked) {
+                    resumeData.certifications = [];
+                    document.querySelectorAll('.certification-item').forEach(item => {
+                        const name = item.querySelector('.cert-name').value;
+                        const issuer = item.querySelector('.cert-issuer').value;
+                        const date = item.querySelector('.cert-date').value;
+                        
+                        if (name && issuer) {
+                            resumeData.certifications.push({ name, issuer, date });
+                        }
+                    });
+                }
+                
+                // Collect projects data
+                if (document.getElementById('includeProjects').checked) {
+                    resumeData.projects = [];
+                    document.querySelectorAll('.project-item').forEach(item => {
+                        const name = item.querySelector('.project-name').value;
+                        const link = item.querySelector('.project-link').value;
+                        const description = item.querySelector('.project-description').value;
+                        
+                        if (name) {
+                            resumeData.projects.push({ name, link, description });
+                        }
+                    });
+                }
+                
+                // Generate resume HTML based on selected template
+                generateResumeHTML();
+                
+                // Show resume preview
+                document.querySelectorAll('.form-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById('resumePreview').classList.remove('hidden');
+            });
+
+            // Edit Resume Button
+            document.getElementById('editResume').addEventListener('click', function() {
+                document.getElementById('resumePreview').classList.add('hidden');
+                showStep(1);
+            });
+
+            // Download Resume Button
+            document.getElementById('downloadResume').addEventListener('click', function() {
+                const element = document.getElementById('resumeOutput');
+                const loadingOverlay = document.getElementById('loadingOverlay');
+                
+                // Show loading overlay
+                loadingOverlay.classList.remove('hidden');
+                
+                // Options for PDF generation
+                const opt = {
+                    margin: 10,
+                    filename: `${resumeData.personal.fullName || 'resume'}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { 
+                        scale: 2,
+                        logging: true,
+                        useCORS: true,
+                        allowTaint: true
+                    },
+                    jsPDF: { 
+                        unit: 'mm', 
+                        format: 'a4', 
+                        orientation: 'portrait' 
+                    }
+                };
+                
+                // Generate PDF
+                setTimeout(() => {
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        loadingOverlay.classList.add('hidden');
+                    });
+                }, 500);
+            });
+
+            // Helper function to format dates
+            function formatDate(dateString) {
+                if (!dateString) return '';
+                
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) return dateString;
+                
+                const options = { year: 'numeric', month: 'short' };
+                return date.toLocaleDateString('en-US', options);
+            }
+
+            // Template Generators
+            function generateModernTemplate() {
+                return `
+                    <div class="p-8">
+                        <div class="header p-6 rounded-lg mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-3">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2"><span class="opacity-75">Email:</span> ${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2"><span class="opacity-75">Phone:</span> ${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2"><span class="opacity-75">Location:</span> ${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2"><span class="opacity-75">Website:</span> ${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        ${resumeData.personal.summary ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-500 pb-1 mb-3">Professional Summary</h2>
+                            <p>${resumeData.personal.summary}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.experience.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-500 pb-1 mb-3">Experience</h2>
+                            ${resumeData.experience.map(exp => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold">${exp.jobTitle}</h3>
+                                            <p class="text-gray-700">${exp.company}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm">
+                                            ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                        </div>
+                                    </div>
+                                    ${exp.description ? `<p class="mt-2">${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.education.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-500 pb-1 mb-3">Education</h2>
+                            ${resumeData.education.map(edu => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold">${edu.degree}</h3>
+                                            <p class="text-gray-700">${edu.institution}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm">
+                                            ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                        </div>
+                                    </div>
+                                    ${edu.description ? `<p class="mt-2">${edu.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.skills.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-500 pb-1 mb-3">Skills</h2>
+                            <div class="flex flex-wrap">
+                                ${resumeData.skills.map(skill => `
+                                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full mr-2 mb-2">${skill}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.languages.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-500 pb-1 mb-3">Languages</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                ${resumeData.languages.map(lang => `
+                                    <div>
+                                        <span class="font-medium">${lang.name}</span>
+                                        <span class="text-gray-600"> - ${lang.level}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.certifications.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-500 pb-1 mb-3">Certifications</h2>
+                            ${resumeData.certifications.map(cert => `
+                                <div class="mb-3">
+                                    <div class="flex justify-between">
+                                        <h3 class="font-semibold">${cert.name}</h3>
+                                        ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                    </div>
+                                    <p class="text-gray-700">${cert.issuer}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.projects.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-500 pb-1 mb-3">Projects</h2>
+                            ${resumeData.projects.map(project => `
+                                <div class="mb-4">
+                                    <h3 class="font-semibold">
+                                        ${project.name}
+                                        ${project.link ? `<a href="${project.link}" class="text-blue-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                    </h3>
+                                    ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            function generateMinimalTemplate() {
+                return `
+                    <div class="p-8">
+                        <div class="header mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-300">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-3 text-sm">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2">${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2">${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2">${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2">${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        ${resumeData.personal.summary ? `
+                        <div class="mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider mb-3">About</h2>
+                            <p>${resumeData.personal.summary}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.experience.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider mb-3">Experience</h2>
+                            ${resumeData.experience.map(exp => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="font-semibold">${exp.jobTitle}</h3>
+                                            <p class="text-gray-700">${exp.company}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm">
+                                            ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                        </div>
+                                    </div>
+                                    ${exp.description ? `<p class="mt-2">${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.education.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider mb-3">Education</h2>
+                            ${resumeData.education.map(edu => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="font-semibold">${edu.degree}</h3>
+                                            <p class="text-gray-700">${edu.institution}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm">
+                                            ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                        </div>
+                                    </div>
+                                    ${edu.description ? `<p class="mt-2">${edu.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.skills.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider mb-3">Skills</h2>
+                            <div class="flex flex-wrap">
+                                ${resumeData.skills.map(skill => `
+                                    <span class="border border-gray-300 px-3 py-1 rounded mr-2 mb-2">${skill}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.languages.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider mb-3">Languages</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                ${resumeData.languages.map(lang => `
+                                    <div>
+                                        <span class="font-medium">${lang.name}</span>
+                                        <span class="text-gray-600"> - ${lang.level}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.certifications.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider mb-3">Certifications</h2>
+                            ${resumeData.certifications.map(cert => `
+                                <div class="mb-3">
+                                    <div class="flex justify-between">
+                                        <h3 class="font-semibold">${cert.name}</h3>
+                                        ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                    </div>
+                                    <p class="text-gray-700">${cert.issuer}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.projects.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider mb-3">Projects</h2>
+                            ${resumeData.projects.map(project => `
+                                <div class="mb-4">
+                                    <h3 class="font-semibold">
+                                        ${project.name}
+                                        ${project.link ? `<a href="${project.link}" class="text-blue-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                    </h3>
+                                    ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            function generateCreativeTemplate() {
+                return `
+                    <div class="p-0">
+                        <div class="header p-8 mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold text-white">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1 text-white">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-4 text-white">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2">${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2">${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2">${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2">${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="px-8 pb-8">
+                            ${resumeData.personal.summary ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-purple-500 pb-1 mb-3">Professional Summary</h2>
+                                <p>${resumeData.personal.summary}</p>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.experience.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-purple-500 pb-1 mb-3">Experience</h2>
+                                ${resumeData.experience.map(exp => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold">${exp.jobTitle}</h3>
+                                                <p class="text-gray-700">${exp.company}</p>
+                                            </div>
+                                            <div class="text-gray-600 text-sm">
+                                                ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                            </div>
+                                        </div>
+                                        ${exp.description ? `<p class="mt-2">${exp.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.education.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-purple-500 pb-1 mb-3">Education</h2>
+                                ${resumeData.education.map(edu => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold">${edu.degree}</h3>
+                                                <p class="text-gray-700">${edu.institution}</p>
+                                            </div>
+                                            <div class="text-gray-600 text-sm">
+                                                ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                            </div>
+                                        </div>
+                                        ${edu.description ? `<p class="mt-2">${edu.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.skills.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-purple-500 pb-1 mb-3">Skills</h2>
+                                <div class="flex flex-wrap">
+                                    ${resumeData.skills.map(skill => `
+                                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full mr-2 mb-2">${skill}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.languages.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-purple-500 pb-1 mb-3">Languages</h2>
+                                <div class="grid grid-cols-2 gap-4">
+                                    ${resumeData.languages.map(lang => `
+                                        <div>
+                                            <span class="font-medium">${lang.name}</span>
+                                            <span class="text-gray-600"> - ${lang.level}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.certifications.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-purple-500 pb-1 mb-3">Certifications</h2>
+                                ${resumeData.certifications.map(cert => `
+                                    <div class="mb-3">
+                                        <div class="flex justify-between">
+                                            <h3 class="font-semibold">${cert.name}</h3>
+                                            ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                        </div>
+                                        <p class="text-gray-700">${cert.issuer}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.projects.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-purple-500 pb-1 mb-3">Projects</h2>
+                                ${resumeData.projects.map(project => `
+                                    <div class="mb-4">
+                                        <h3 class="font-semibold">
+                                            ${project.name}
+                                            ${project.link ? `<a href="${project.link}" class="text-purple-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                        </h3>
+                                        ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function generateProfessionalTemplate() {
+                return `
+                    <div class="p-8">
+                        <div class="header mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1 text-blue-800">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-blue-800">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-3">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2"><span class="text-gray-600">Email:</span> ${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2"><span class="text-gray-600">Phone:</span> ${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2"><span class="text-gray-600">Location:</span> ${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2"><span class="text-gray-600">Website:</span> ${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        ${resumeData.personal.summary ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-800 pb-1 mb-3">Professional Summary</h2>
+                            <p>${resumeData.personal.summary}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.experience.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-800 pb-1 mb-3">Experience</h2>
+                            ${resumeData.experience.map(exp => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold">${exp.jobTitle}</h3>
+                                            <p class="text-gray-700">${exp.company}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm">
+                                            ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                        </div>
+                                    </div>
+                                    ${exp.description ? `<p class="mt-2">${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.education.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-800 pb-1 mb-3">Education</h2>
+                            ${resumeData.education.map(edu => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold">${edu.degree}</h3>
+                                            <p class="text-gray-700">${edu.institution}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm">
+                                            ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                        </div>
+                                    </div>
+                                    ${edu.description ? `<p class="mt-2">${edu.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.skills.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-800 pb-1 mb-3">Skills</h2>
+                            <div class="flex flex-wrap">
+                                ${resumeData.skills.map(skill => `
+                                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded mr-2 mb-2">${skill}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.languages.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-800 pb-1 mb-3">Languages</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                ${resumeData.languages.map(lang => `
+                                    <div>
+                                        <span class="font-medium">${lang.name}</span>
+                                        <span class="text-gray-600"> - ${lang.level}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.certifications.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-800 pb-1 mb-3">Certifications</h2>
+                            ${resumeData.certifications.map(cert => `
+                                <div class="mb-3">
+                                    <div class="flex justify-between">
+                                        <h3 class="font-semibold">${cert.name}</h3>
+                                        ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                    </div>
+                                    <p class="text-gray-700">${cert.issuer}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.projects.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-blue-800 pb-1 mb-3">Projects</h2>
+                            ${resumeData.projects.map(project => `
+                                <div class="mb-4">
+                                    <h3 class="font-semibold">
+                                        ${project.name}
+                                        ${project.link ? `<a href="${project.link}" class="text-blue-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                    </h3>
+                                    ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            function generateExecutiveTemplate() {
+                return `
+                    <div class="p-8">
+                        <div class="header mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold font-serif">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1 text-gray-600 font-serif">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-600">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-3">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2"><span class="text-gray-600">Email:</span> ${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2"><span class="text-gray-600">Phone:</span> ${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2"><span class="text-gray-600">Location:</span> ${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2"><span class="text-gray-600">Website:</span> ${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        ${resumeData.personal.summary ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-l-4 border-gray-600 pl-2 mb-3 font-serif">Professional Summary</h2>
+                            <p class="font-serif">${resumeData.personal.summary}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.experience.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-l-4 border-gray-600 pl-2 mb-3 font-serif">Experience</h2>
+                            ${resumeData.experience.map(exp => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold font-serif">${exp.jobTitle}</h3>
+                                            <p class="text-gray-700 font-serif">${exp.company}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm font-serif">
+                                            ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                        </div>
+                                    </div>
+                                    ${exp.description ? `<p class="mt-2 font-serif">${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.education.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-l-4 border-gray-600 pl-2 mb-3 font-serif">Education</h2>
+                            ${resumeData.education.map(edu => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold font-serif">${edu.degree}</h3>
+                                            <p class="text-gray-700 font-serif">${edu.institution}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm font-serif">
+                                            ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                        </div>
+                                    </div>
+                                    ${edu.description ? `<p class="mt-2 font-serif">${edu.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.skills.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-l-4 border-gray-600 pl-2 mb-3 font-serif">Skills</h2>
+                            <div class="flex flex-wrap">
+                                ${resumeData.skills.map(skill => `
+                                    <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded mr-2 mb-2 font-serif">${skill}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.languages.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-l-4 border-gray-600 pl-2 mb-3 font-serif">Languages</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                ${resumeData.languages.map(lang => `
+                                    <div class="font-serif">
+                                        <span class="font-medium">${lang.name}</span>
+                                        <span class="text-gray-600"> - ${lang.level}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.certifications.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-l-4 border-gray-600 pl-2 mb-3 font-serif">Certifications</h2>
+                            ${resumeData.certifications.map(cert => `
+                                <div class="mb-3 font-serif">
+                                    <div class="flex justify-between">
+                                        <h3 class="font-semibold">${cert.name}</h3>
+                                        ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                    </div>
+                                    <p class="text-gray-700">${cert.issuer}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.projects.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-l-4 border-gray-600 pl-2 mb-3 font-serif">Projects</h2>
+                            ${resumeData.projects.map(project => `
+                                <div class="mb-4 font-serif">
+                                    <h3 class="font-semibold">
+                                        ${project.name}
+                                        ${project.link ? `<a href="${project.link}" class="text-gray-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                    </h3>
+                                    ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            function generateElegantTemplate() {
+                return `
+                    <div class="p-8">
+                        <div class="header mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold font-serif">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1 text-gray-600 font-serif">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-300">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-3">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2"><span class="text-gray-600">Email:</span> ${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2"><span class="text-gray-600">Phone:</span> ${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2"><span class="text-gray-600">Location:</span> ${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2"><span class="text-gray-600">Website:</span> ${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        ${resumeData.personal.summary ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b border-gray-300 pb-1 mb-3 font-serif">Professional Summary</h2>
+                            <p class="font-serif">${resumeData.personal.summary}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.experience.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b border-gray-300 pb-1 mb-3 font-serif">Experience</h2>
+                            ${resumeData.experience.map(exp => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold font-serif">${exp.jobTitle}</h3>
+                                            <p class="text-gray-700 font-serif">${exp.company}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm font-serif">
+                                            ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                        </div>
+                                    </div>
+                                    ${exp.description ? `<p class="mt-2 font-serif">${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.education.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b border-gray-300 pb-1 mb-3 font-serif">Education</h2>
+                            ${resumeData.education.map(edu => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold font-serif">${edu.degree}</h3>
+                                            <p class="text-gray-700 font-serif">${edu.institution}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm font-serif">
+                                            ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                        </div>
+                                    </div>
+                                    ${edu.description ? `<p class="mt-2 font-serif">${edu.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.skills.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b border-gray-300 pb-1 mb-3 font-serif">Skills</h2>
+                            <div class="flex flex-wrap">
+                                ${resumeData.skills.map(skill => `
+                                    <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded mr-2 mb-2 font-serif">${skill}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.languages.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b border-gray-300 pb-1 mb-3 font-serif">Languages</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                ${resumeData.languages.map(lang => `
+                                    <div class="font-serif">
+                                        <span class="font-medium">${lang.name}</span>
+                                        <span class="text-gray-600"> - ${lang.level}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.certifications.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b border-gray-300 pb-1 mb-3 font-serif">Certifications</h2>
+                            ${resumeData.certifications.map(cert => `
+                                <div class="mb-3 font-serif">
+                                    <div class="flex justify-between">
+                                        <h3 class="font-semibold">${cert.name}</h3>
+                                        ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                    </div>
+                                    <p class="text-gray-700">${cert.issuer}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.projects.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b border-gray-300 pb-1 mb-3 font-serif">Projects</h2>
+                            ${resumeData.projects.map(project => `
+                                <div class="mb-4 font-serif">
+                                    <h3 class="font-semibold">
+                                        ${project.name}
+                                        ${project.link ? `<a href="${project.link}" class="text-gray-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                    </h3>
+                                    ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            function generateTechTemplate() {
+                return `
+                    <div class="p-0">
+                        <div class="header p-8 mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold text-white">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1 text-gray-300">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-300">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-4 text-gray-300">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2">${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2">${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2">${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2">${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="px-8 pb-8">
+                            ${resumeData.personal.summary ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-gray-600 pb-1 mb-3 text-white">Professional Summary</h2>
+                                <p class="text-gray-300">${resumeData.personal.summary}</p>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.experience.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-gray-600 pb-1 mb-3 text-white">Experience</h2>
+                                ${resumeData.experience.map(exp => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold text-white">${exp.jobTitle}</h3>
+                                                <p class="text-gray-300">${exp.company}</p>
+                                            </div>
+                                            <div class="text-gray-400 text-sm">
+                                                ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                            </div>
+                                        </div>
+                                        ${exp.description ? `<p class="mt-2 text-gray-300">${exp.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.education.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-gray-600 pb-1 mb-3 text-white">Education</h2>
+                                ${resumeData.education.map(edu => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold text-white">${edu.degree}</h3>
+                                                <p class="text-gray-300">${edu.institution}</p>
+                                            </div>
+                                            <div class="text-gray-400 text-sm">
+                                                ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                            </div>
+                                        </div>
+                                        ${edu.description ? `<p class="mt-2 text-gray-300">${edu.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.skills.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-gray-600 pb-1 mb-3 text-white">Skills</h2>
+                                <div class="flex flex-wrap">
+                                    ${resumeData.skills.map(skill => `
+                                        <span class="bg-gray-700 text-gray-300 px-3 py-1 rounded mr-2 mb-2">${skill}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.languages.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-gray-600 pb-1 mb-3 text-white">Languages</h2>
+                                <div class="grid grid-cols-2 gap-4">
+                                    ${resumeData.languages.map(lang => `
+                                        <div class="text-gray-300">
+                                            <span class="font-medium">${lang.name}</span>
+                                            <span> - ${lang.level}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.certifications.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-gray-600 pb-1 mb-3 text-white">Certifications</h2>
+                                ${resumeData.certifications.map(cert => `
+                                    <div class="mb-3 text-gray-300">
+                                        <div class="flex justify-between">
+                                            <h3 class="font-semibold">${cert.name}</h3>
+                                            ${cert.date ? `<span class="text-gray-400 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                        </div>
+                                        <p>${cert.issuer}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.projects.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-gray-600 pb-1 mb-3 text-white">Projects</h2>
+                                ${resumeData.projects.map(project => `
+                                    <div class="mb-4 text-gray-300">
+                                        <h3 class="font-semibold">
+                                            ${project.name}
+                                            ${project.link ? `<a href="${project.link}" class="text-blue-400 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                        </h3>
+                                        ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function generateCreativePlusTemplate() {
+                return `
+                    <div class="p-0">
+                        <div class="header p-8 mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold text-white">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1 text-white">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-4 text-white">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2">${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2">${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2">${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2">${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="px-8 pb-8">
+                            ${resumeData.personal.summary ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-indigo-500 pb-1 mb-3">Professional Summary</h2>
+                                <p>${resumeData.personal.summary}</p>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.experience.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-indigo-500 pb-1 mb-3">Experience</h2>
+                                ${resumeData.experience.map(exp => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold">${exp.jobTitle}</h3>
+                                                <p class="text-gray-700">${exp.company}</p>
+                                            </div>
+                                            <div class="text-gray-600 text-sm">
+                                                ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                            </div>
+                                        </div>
+                                        ${exp.description ? `<p class="mt-2">${exp.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.education.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-indigo-500 pb-1 mb-3">Education</h2>
+                                ${resumeData.education.map(edu => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold">${edu.degree}</h3>
+                                                <p class="text-gray-700">${edu.institution}</p>
+                                            </div>
+                                            <div class="text-gray-600 text-sm">
+                                                ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                            </div>
+                                        </div>
+                                        ${edu.description ? `<p class="mt-2">${edu.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.skills.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-indigo-500 pb-1 mb-3">Skills</h2>
+                                <div class="flex flex-wrap">
+                                    ${resumeData.skills.map(skill => `
+                                        <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full mr-2 mb-2">${skill}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.languages.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-indigo-500 pb-1 mb-3">Languages</h2>
+                                <div class="grid grid-cols-2 gap-4">
+                                    ${resumeData.languages.map(lang => `
+                                        <div>
+                                            <span class="font-medium">${lang.name}</span>
+                                            <span class="text-gray-600"> - ${lang.level}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.certifications.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-indigo-500 pb-1 mb-3">Certifications</h2>
+                                ${resumeData.certifications.map(cert => `
+                                    <div class="mb-3">
+                                        <div class="flex justify-between">
+                                            <h3 class="font-semibold">${cert.name}</h3>
+                                            ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                        </div>
+                                        <p class="text-gray-700">${cert.issuer}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.projects.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-indigo-500 pb-1 mb-3">Projects</h2>
+                                ${resumeData.projects.map(project => `
+                                    <div class="mb-4">
+                                        <h3 class="font-semibold">
+                                            ${project.name}
+                                            ${project.link ? `<a href="${project.link}" class="text-indigo-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                        </h3>
+                                        ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function generateAcademicTemplate() {
+                return `
+                    <div class="p-8">
+                        <div class="header mb-6 text-center">
+                            <h1 class="text-3xl font-bold font-serif">${resumeData.personal.fullName || 'Your Name'}</h1>
+                            <p class="text-xl mt-1 font-serif">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                            ${resumeData.profilePhoto ? `
+                                <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-gray-300 mx-auto mt-4">
+                                    <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                </div>
+                            ` : ''}
+                            <div class="flex flex-wrap justify-center mt-3">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2">${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2">${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2">${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2">${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        ${resumeData.personal.summary ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-black pb-1 mb-3 font-serif">Professional Summary</h2>
+                            <p class="font-serif">${resumeData.personal.summary}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.experience.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-black pb-1 mb-3 font-serif">Experience</h2>
+                            ${resumeData.experience.map(exp => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold font-serif">${exp.jobTitle}</h3>
+                                            <p class="text-gray-700 font-serif">${exp.company}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm font-serif">
+                                            ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                        </div>
+                                    </div>
+                                    ${exp.description ? `<p class="mt-2 font-serif">${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.education.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-black pb-1 mb-3 font-serif">Education</h2>
+                            ${resumeData.education.map(edu => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-lg font-semibold font-serif">${edu.degree}</h3>
+                                            <p class="text-gray-700 font-serif">${edu.institution}</p>
+                                        </div>
+                                        <div class="text-gray-600 text-sm font-serif">
+                                            ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                        </div>
+                                    </div>
+                                    ${edu.description ? `<p class="mt-2 font-serif">${edu.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.skills.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-black pb-1 mb-3 font-serif">Skills</h2>
+                            <div class="flex flex-wrap">
+                                ${resumeData.skills.map(skill => `
+                                    <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded mr-2 mb-2 font-serif">${skill}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.languages.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-black pb-1 mb-3 font-serif">Languages</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                ${resumeData.languages.map(lang => `
+                                    <div class="font-serif">
+                                        <span class="font-medium">${lang.name}</span>
+                                        <span class="text-gray-600"> - ${lang.level}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.certifications.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-black pb-1 mb-3 font-serif">Certifications</h2>
+                            ${resumeData.certifications.map(cert => `
+                                <div class="mb-3 font-serif">
+                                    <div class="flex justify-between">
+                                        <h3 class="font-semibold">${cert.name}</h3>
+                                        ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                    </div>
+                                    <p class="text-gray-700">${cert.issuer}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                        
+                        ${resumeData.projects.length > 0 ? `
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold border-b-2 border-black pb-1 mb-3 font-serif">Projects</h2>
+                            ${resumeData.projects.map(project => `
+                                <div class="mb-4 font-serif">
+                                    <h3 class="font-semibold">
+                                        ${project.name}
+                                        ${project.link ? `<a href="${project.link}" class="text-gray-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                    </h3>
+                                    ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            function generateStartupTemplate() {
+                return `
+                    <div class="p-0">
+                        <div class="header p-8 mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-bold text-white">${resumeData.personal.fullName || 'Your Name'}</h1>
+                                    <p class="text-xl mt-1 text-white">${resumeData.personal.jobTitle || 'Your Job Title'}</p>
+                                </div>
+                                ${resumeData.profilePhoto ? `
+                                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white">
+                                        <img src="${resumeData.profilePhoto}" alt="Profile Photo" class="w-full h-full object-cover">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap mt-4 text-white">
+                                ${resumeData.personal.email ? `<div class="mr-4 mb-2">${resumeData.personal.email}</div>` : ''}
+                                ${resumeData.personal.phone ? `<div class="mr-4 mb-2">${resumeData.personal.phone}</div>` : ''}
+                                ${resumeData.personal.location ? `<div class="mr-4 mb-2">${resumeData.personal.location}</div>` : ''}
+                                ${resumeData.personal.website ? `<div class="mb-2">${resumeData.personal.website}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="px-8 pb-8">
+                            ${resumeData.personal.summary ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-orange-500 pb-1 mb-3">Professional Summary</h2>
+                                <p>${resumeData.personal.summary}</p>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.experience.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-orange-500 pb-1 mb-3">Experience</h2>
+                                ${resumeData.experience.map(exp => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold">${exp.jobTitle}</h3>
+                                                <p class="text-gray-700">${exp.company}</p>
+                                            </div>
+                                            <div class="text-gray-600 text-sm">
+                                                ${formatDate(exp.startDate)} - ${exp.endDate === 'Present' ? 'Present' : formatDate(exp.endDate)}
+                                            </div>
+                                        </div>
+                                        ${exp.description ? `<p class="mt-2">${exp.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.education.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-orange-500 pb-1 mb-3">Education</h2>
+                                ${resumeData.education.map(edu => `
+                                    <div class="mb-4">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-lg font-semibold">${edu.degree}</h3>
+                                                <p class="text-gray-700">${edu.institution}</p>
+                                            </div>
+                                            <div class="text-gray-600 text-sm">
+                                                ${formatDate(edu.startDate)} - ${edu.endDate === 'Present' ? 'Present' : formatDate(edu.endDate)}
+                                            </div>
+                                        </div>
+                                        ${edu.description ? `<p class="mt-2">${edu.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.skills.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-orange-500 pb-1 mb-3">Skills</h2>
+                                <div class="flex flex-wrap">
+                                    ${resumeData.skills.map(skill => `
+                                        <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full mr-2 mb-2">${skill}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.languages.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-orange-500 pb-1 mb-3">Languages</h2>
+                                <div class="grid grid-cols-2 gap-4">
+                                    ${resumeData.languages.map(lang => `
+                                        <div>
+                                            <span class="font-medium">${lang.name}</span>
+                                            <span class="text-gray-600"> - ${lang.level}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.certifications.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-orange-500 pb-1 mb-3">Certifications</h2>
+                                ${resumeData.certifications.map(cert => `
+                                    <div class="mb-3">
+                                        <div class="flex justify-between">
+                                            <h3 class="font-semibold">${cert.name}</h3>
+                                            ${cert.date ? `<span class="text-gray-600 text-sm">${formatDate(cert.date)}</span>` : ''}
+                                        </div>
+                                        <p class="text-gray-700">${cert.issuer}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            
+                            ${resumeData.projects.length > 0 ? `
+                            <div class="mb-6">
+                                <h2 class="text-xl font-bold border-b-2 border-orange-500 pb-1 mb-3">Projects</h2>
+                                ${resumeData.projects.map(project => `
+                                    <div class="mb-4">
+                                        <h3 class="font-semibold">
+                                            ${project.name}
+                                            ${project.link ? `<a href="${project.link}" class="text-orange-600 hover:underline text-sm ml-2" target="_blank">View Project</a>` : ''}
+                                        </h3>
+                                        ${project.description ? `<p class="mt-1">${project.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Generate Resume HTML
+            function generateResumeHTML() {
+                const resumeOutput = document.getElementById('resumeOutput');
+                let html = '';
+                
+                // Apply template class
+                resumeOutput.className = `resume-container ${selectedTemplate}-template`;
+                
+                // Generate HTML based on template
+                switch (selectedTemplate) {
+                    case 'modern':
+                        html = generateModernTemplate();
+                        break;
+                    case 'minimal':
+                        html = generateMinimalTemplate();
+                        break;
+                    case 'creative':
+                        html = generateCreativeTemplate();
+                        break;
+                    case 'professional':
+                        html = generateProfessionalTemplate();
+                        break;
+                    case 'executive':
+                        html = generateExecutiveTemplate();
+                        break;
+                    case 'elegant':
+                        html = generateElegantTemplate();
+                        break;
+                    case 'tech':
+                        html = generateTechTemplate();
+                        break;
+                    case 'creative-plus':
+                        html = generateCreativePlusTemplate();
+                        break;
+                    case 'academic':
+                        html = generateAcademicTemplate();
+                        break;
+                    case 'startup':
+                        html = generateStartupTemplate();
+                        break;
+                    default:
+                        html = generateModernTemplate();
+                }
+                
+                resumeOutput.innerHTML = html;
+            }
+
+            // Initialize with one experience and education field
+            document.getElementById('addExperience').click();
+            document.getElementById('addEducation').click();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WORKWISE - My Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #0077cc;
+      --primary-dark: #005fa3;
+      --secondary-color: #6c757d;
+      --light-gray: #f4f7fa;
+      --medium-gray: #e0e0e0;
+      --dark-gray: #333;
+      --text-color: #555;
+      --white: #ffffff;
+      --success-color: #28a745;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: var(--light-gray);
+      color: var(--text-color);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 100vh;
+    }
+    header {
+      background-color: var(--primary-color);
+      color: var(--white);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo img {
+      height: 40px;
+    }
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-info img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .user-details {
+      display: flex;
+      flex-direction: column;
+    }
+    .user-name {
+      font-weight: 600;
+    }
+    .user-role {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+    .logout-btn {
+      background: none;
+      border: none;
+      color: var(--white);
+      cursor: pointer;
+      margin-left: 15px;
+      font-size: 0.9rem;
+    }
+    .logout-btn:hover {
+      text-decoration: underline;
+    }
+    nav {
+      background-color: var(--white);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: 500;
+      padding: 0.5rem 0;
+      position: relative;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: var(--primary-color);
+    }
+    nav a.active {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+    nav a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: var(--primary-color);
+    }
+    .main-container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .profile-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 2rem;
+    }
+    .profile-picture {
+      position: relative;
+    }
+    .profile-picture img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid var(--white);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .upload-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background-color: var(--primary-color);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+    }
+    .upload-btn:hover {
+      background-color: var(--primary-dark);
+    }
+    .profile-info h2 {
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+    }
+    .profile-info p {
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+    .profile-stats {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--secondary-color);
+    }
+    .profile-section {
+      background-color: var(--white);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .section-title {
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .edit-btn {
+      background: none;
+      border: none;
+      color: var(--primary-color);
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .edit-btn:hover {
+      text-decoration: underline;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 768px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .info-item {
+      margin-bottom: 0.8rem;
+    }
+    .info-label {
+      font-weight: 600;
+      color: var(--dark-gray);
+      margin-bottom: 0.3rem;
+    }
+    .info-value {
+      color: var(--text-color);
+    }
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .skill-tag {
+      background-color: var(--light-gray);
+      color: var(--primary-color);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .education-item, .experience-item {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--medium-gray);
+    }
+    .education-item:last-child, .experience-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .item-title {
+      font-weight: 600;
+      color: var(--dark-gray);
+      margin-bottom: 0.3rem;
+    }
+    .item-subtitle {
+      color: var(--secondary-color);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .item-duration {
+      color: var(--text-color);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .item-description {
+      color: var(--text-color);
+      line-height: 1.5;
+    }
+    .btn-save {
+      background-color: var(--primary-color);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 0.8rem 1.5rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+      margin-top: 1rem;
+    }
+    .btn-save:hover {
+      background-color: var(--primary-dark);
+    }
+    footer {
+      background-color: var(--dark-gray);
+      color: var(--white);
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+      gap: 1.5rem;
+    }
+    .footer-links a {
+      color: var(--white);
+      text-decoration: none;
+    }
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+    .copyright {
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <img src="https://img.icons8.com/ios-filled/100/briefcase.png" alt="Logo">
+      <h1>WORKWISE</h1>
+    </div>
+    <div class="user-info">
+      <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User">
+      <div class="user-details">
+        <span class="user-name">Sarah Johnson</span>
+        <span class="user-role">Job Seeker</span>
+      </div>
+      <button class="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="user-dashboard.html">Dashboard</a></li>
+      <li><a href="find-jobs.html">Find Jobs</a></li>
+      <li><a href="resume.html">Resume Builder</a></li>
+      <li><a href="savedjobs.html">Saved Jobs</a></li>
+      <li><a href="profile.html" class="active">Profile</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-picture">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Profile Picture">
+        <button class="upload-btn" title="Upload new photo">
+          <i class="fas fa-camera"></i>
+        </button>
+      </div>
+      <div class="profile-info">
+        <h2>Sarah Johnson</h2>
+        <p><i class="fas fa-map-marker-alt"></i> San Francisco, CA</p>
+        <p><i class="fas fa-envelope"></i> sarah.johnson@example.com</p>
+        <p><i class="fas fa-phone"></i> (415) 555-1234</p>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-number">24</div>
+            <div class="stat-label">Applied</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Interviews</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">8</div>
+            <div class="stat-label">Saved</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Information Section -->
+    <div class="profile-section">
+      <div class="section-title">
+        <h3>Personal Information</h3>
+        <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Full Name</div>
+          <div class="info-value">Sarah Johnson</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Email</div>
+          <div class="info-value">sarah.johnson@example.com</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Phone</div>
+          <div class="info-value">(415) 555-1234</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Location</div>
+          <div class="info-value">San Francisco, CA</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Date of Birth</div>
+          <div class="info-value">June 15, 1990</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Gender</div>
+          <div class="info-value">Female</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Professional Summary Section -->
+    <div class="profile-section">
+      <div class="section-title">
+        <h3>Professional Summary</h3>
+        <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+      </div>
+      <p>Experienced UX/UI Designer with 5+ years of experience creating user-centered designs for web and mobile applications. Passionate about solving complex problems through thoughtful design and delivering intuitive user experiences. Strong background in user research, wireframing, prototyping, and front-end development.</p>
+    </div>
+
+    <!-- Skills Section -->
+    <div class="profile-section">
+      <div class="section-title">
+        <h3>Skills</h3>
+        <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+      </div>
+      <div class="skills-list">
+        <span class="skill-tag">User Research</span>
+        <span class="skill-tag">Wireframing</span>
+        <span class="skill-tag">Prototyping</span>
+        <span class="skill-tag">UI Design</span>
+        <span class="skill-tag">Figma</span>
+        <span class="skill-tag">Adobe XD</span>
+        <span class="skill-tag">Sketch</span>
+        <span class="skill-tag">HTML/CSS</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">UX Writing</span>
+      </div>
+    </div>
+
+    <!-- Work Experience Section -->
+    <div class="profile-section">
+      <div class="section-title">
+        <h3>Work Experience</h3>
+        <button class="edit-btn"><i class="fas fa-plus"></i> Add Experience</button>
+      </div>
+      <div class="experience-item">
+        <div class="item-title">Senior UX Designer</div>
+        <div class="item-subtitle">TechSolutions Inc., San Francisco, CA</div>
+        <div class="item-duration">March 2019 - Present</div>
+        <div class="item-description">
+          <p>Lead UX designer for enterprise SaaS products, collaborating with product managers and engineers to deliver intuitive user experiences. Conducted user research, created wireframes and prototypes, and oversaw implementation. Improved user satisfaction scores by 35% through redesign of core workflows.</p>
+        </div>
+      </div>
+      <div class="experience-item">
+        <div class="item-title">UX Designer</div>
+        <div class="item-subtitle">Digital Creations, San Francisco, CA</div>
+        <div class="item-duration">June 2016 - February 2019</div>
+        <div class="item-description">
+          <p>Designed user interfaces for mobile and web applications for clients in various industries. Created user flows, wireframes, and high-fidelity mockups. Conducted usability testing and iterated based on feedback. Worked closely with developers to ensure design implementation met quality standards.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education Section -->
+    <div class="profile-section">
+      <div class="section-title">
+        <h3>Education</h3>
+        <button class="edit-btn"><i class="fas fa-plus"></i> Add Education</button>
+      </div>
+      <div class="education-item">
+        <div class="item-title">Master of Science in Human-Computer Interaction</div>
+        <div class="item-subtitle">Stanford University</div>
+        <div class="item-duration">2014 - 2016</div>
+      </div>
+      <div class="education-item">
+        <div class="item-title">Bachelor of Arts in Graphic Design</div>
+        <div class="item-subtitle">University of California, Berkeley</div>
+        <div class="item-duration">2010 - 2014</div>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <button class="btn-save">Save Changes</button>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="#">About Us</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+    <div class="copyright">
+      &copy; 2023 WORKWISE Job Portal. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Logout functionality
+    document.querySelector('.logout-btn').addEventListener('click', function() {
+      window.location.href = 'index.html';
+    });
+
+    // Simple photo upload simulation
+    document.querySelector('.upload-btn').addEventListener('click', function() {
+      alert('Photo upload functionality would go here in a real application');
+    });
+
+    // Edit button functionality
+    document.querySelectorAll('.edit-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        const sectionTitle = this.closest('.section-title').querySelector('h3').textContent;
+        alert(`Edit functionality for ${sectionTitle} would go here`);
+      });
+    });
+
+    // Save button functionality
+    document.querySelector('.btn-save').addEventListener('click', function() {
+      alert('Profile changes saved!');
+    });
+  </script>
+</body>
+</html>
